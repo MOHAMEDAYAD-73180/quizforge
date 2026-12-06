@@ -1,0 +1,23 @@
+# Once a day: calls the deployed app's /api/health (which runs a database query).
+# This keeps the free Supabase database from being paused for inactivity and checks
+# that the deployment still works until the final grade. Set the repository variable
+# APP_URL (Settings -> Secrets and variables -> Actions -> Variables), e.g. https://quizforge-73180.onrender.com
+name: Keep-alive
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.APP_URL != '' }}
+    steps:
+      - name: Ping health endpoint (Render may need up to a minute to wake up)
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -sf --max-time 60 "${{ vars.APP_URL }}/api/health"; then exit 0; fi
+            sleep 20
+          done
+          echo "App is not responding"; exit 1
