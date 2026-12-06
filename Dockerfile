@@ -11,8 +11,10 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 # run as a normal user, not root
 RUN useradd --system --create-home quizforge
-USER quizforge
 COPY --from=build /app/target/quizforge.jar app.jar
+# the app may write a local H2 file in /app/data when no DATABASE_URL is set
+RUN mkdir -p /app/data && chown -R quizforge /app
+USER quizforge
 # Render passes the port in $PORT (application.properties reads it)
 EXPOSE 8080
 ENTRYPOINT ["java", "-Xmx300m", "-jar", "app.jar"]
