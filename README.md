@@ -2,14 +2,14 @@
 
 **Team Project – IT · Semester Project · Vistula University · 2026/2027**
 
-> ### 🌐 Live application: **https://quizforge-73180.onrender.com** ⚠️ *(replace with your real Render URL after deployment)*
+> ### 🌐 Live application: **https://quizforge-cj08.onrender.com**
 > Health check: `/api/health` · Student demo code: **DEMO01** · Repository: https://github.com/mohamedayad-73180/quizforge
 
 | | |
 |---|---|
 | **Authors** | Mohamed Ayad (**73180**, GitHub `mohamedayad-73180`) · Assil Sediri (**73476**, GitHub `Assil-sediri-73476`) |
 | **Track** | AI-powered application – *AI Quiz Generator* |
-| **Stack** | Java 17 · Spring Boot 3.5 · Spring Data JPA + JdbcTemplate · PostgreSQL (Supabase) / H2 · HTML/CSS/JavaScript · Groq LLM API · Docker · Render · GitHub Actions |
+| **Stack** | Java 17 · Spring Boot 3.5 · Spring Data JPA + JdbcTemplate · PostgreSQL (Supabase) / H2 · HTML/CSS/JavaScript · Google Gemini API · Docker · Render · GitHub Actions |
 
 QuizForge is an independent quiz platform inspired by [vistula.devlabs.pl](https://vistula.devlabs.pl/), with the aim of improving it.
 A teacher pastes educational text. QuizForge **generates a multiple-choice quiz with an AI model**, **validates** every
@@ -59,15 +59,15 @@ account, and the server scores their answers. Students see explanations, and the
 
 Screenshots of the running application (`docs/screenshots/`).
 
-| Start page / join | Generate from text | Generation report |
+| Start page / join | Generate from text | Generation report (deployed, real AI) |
 |---|---|---|
 | ![](docs/screenshots/01-start-page.png) | ![](docs/screenshots/02-generate-form.png) | ![](docs/screenshots/03-generation-report.png) |
 | **Quiz editor** | **Student taking a quiz** | **Student result** |
 | ![](docs/screenshots/04-quiz-editor.png) | ![](docs/screenshots/05-student-taking-quiz.png) | ![](docs/screenshots/06-student-result.png) |
 | **Session results** | **Dashboard** | **Quiz list** |
 | ![](docs/screenshots/07-session-results.png) | ![](docs/screenshots/08-teacher-dashboard.png) | ![](docs/screenshots/09-quiz-list.png) |
-| **Login** | **Mobile view** | |
-| ![](docs/screenshots/10-teacher-login.png) | ![](docs/screenshots/11-mobile-join.png) | |
+| **Login** | **Mobile view** | **AI unavailable → fallback (deployed)** |
+| ![](docs/screenshots/10-teacher-login.png) | ![](docs/screenshots/11-mobile-join.png) | ![](docs/screenshots/12-ai-fallback-deployed.png) |
 
 ## 3. Architecture
 
@@ -85,7 +85,7 @@ flowchart LR
         R["Repositories<br/>Spring Data JPA · JdbcTemplate (SQL statistics)"]
     end
     DB[("PostgreSQL<br/>Supabase")]
-    AI["LLM API<br/>Groq (OpenAI-compatible)"]
+    AI["LLM API<br/>Google Gemini (OpenAI-compatible endpoint)"]
     B -- "JSON over HTTPS" --> I --> C --> SV
     SV --> G
     SV --> R --> DB
@@ -253,7 +253,7 @@ from, `429` too many failed logins.
 
 | Item | Choice |
 |---|---|
-| Model / runtime | `llama-3.3-70b-versatile` via the **Groq** free tier. Any OpenAI-compatible endpoint works (Google Gemini's OpenAI endpoint, OpenRouter, local Ollama) via `AI_BASE_URL` and `AI_MODEL`. |
+| Model / runtime | **Google Gemini `gemini-3.1-flash-lite`** (free tier) through Gemini's OpenAI-compatible endpoint. Any OpenAI-compatible provider works by changing `AI_BASE_URL` and `AI_MODEL` only (Groq, OpenRouter, local Ollama); the code default is Groq. |
 | Structured output | The prompt fixes a JSON schema `{"questions":[{question, options[4], correctIndex, explanation}]}`, and the request uses `response_format: json_object` with `temperature 0.3`. |
 | Settings | question count (1–20) and difficulty, each difficulty with its own instructions in the prompt |
 | Validation | text 10–500 characters, exactly 4 non-empty **distinct** options, each ≤ 200 characters, `correctIndex` 0–3. Invalid questions are rejected and listed in the report. |
@@ -263,12 +263,15 @@ from, `429` too many failed logins.
 | Rule-based baseline | deterministic fill-in-the-blank: key term per sentence (names, numbers, acronyms, long terms), with distractors from other sentences that are similar for HARD and random for EASY |
 | Tests | the AI is replaced by a **fake `LlmClient`** (deterministic mock) in `LlmQuizGeneratorTest`, so tests need no network |
 
-**Evaluation.** The validation and failure rows were checked with a local test server that imitates the AI API. ⚠️ *After deployment, add 2–3 results from the real Groq model here, e.g. accepted/rejected counts for your own lecture texts.*
+**Evaluation.** Rows marked *deployed* were observed on the public deployment with the real Gemini API; the others were checked locally with a test server that imitates the AI API.
 
 | Case | AI generator | Rule-based generator |
 |---|---|---|
 | Valid JSON with 6 questions (1 too short, 1 with repeated options, 1 near-duplicate) | 3 accepted, 3 rejected with reasons | – |
 | Malformed JSON / HTTP 500 / timeout | fallback, quiz still created | 5 of 5 valid |
+| *deployed:* `gemini-3.1-flash-lite`, photosynthesis text, 5 questions, MEDIUM | **5 of 5 accepted**, 0 rejected, 5.2 s | – |
+| *deployed:* wrong model name (`gemini-2.5-flash`, retired) | HTTP 404 → fallback with reason shown | 5 of 5 valid, 0.7 s |
+| *deployed:* model overloaded (`gemini-3.8-flash`, free tier) | HTTP 503 → fallback with reason shown | 5 of 5 valid |
 | Question style | real comprehension questions with explanations | "Fill in the blank" questions from single sentences |
 | Very short or list-like text | may invent facts (the prompt forbids it, and the teacher reviews) | refuses with `422`, needs ≥ 4 key terms |
 | Repeatability | not deterministic | same text always gives the same quiz |
@@ -300,7 +303,7 @@ mvn spring-boot:run            # or: mvn package && java -jar target/quizforge.j
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `AI_API_KEY` | Groq key (free: https://console.groq.com/keys). Empty means rule-based only. | empty |
+| `AI_API_KEY` | AI provider key (Gemini: https://aistudio.google.com/apikey, or Groq). Empty means rule-based only. | empty |
 | `AI_BASE_URL`, `AI_MODEL`, `AI_TIMEOUT_SECONDS` | Another provider or model | Groq, llama-3.3-70b-versatile, 40 |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL instead of H2 | H2 file |
 | `DEMO_TEACHER_PASSWORD` (+ `DEMO_TEACHER_EMAIL`) | Creates a demo teacher, a sample quiz and session **DEMO01** | off |
@@ -313,7 +316,7 @@ Windows PowerShell example: `$env:AI_API_KEY="gsk_..."; mvn spring-boot:run`
 ```bash
 mvn test                                   # 28 JUnit tests
 ./scripts/smoke-test.sh                    # 17 HTTP checks against a running app
-./scripts/smoke-test.sh https://quizforge-73180.onrender.com   # same checks against the deployment
+./scripts/smoke-test.sh https://quizforge-cj08.onrender.com   # same checks against the deployment
 ```
 
 | Test class | What it checks |
@@ -335,9 +338,9 @@ mvn test                                   # 28 JUnit tests
 
 | Part | Service (free) |
 |---|---|
-| Application | **Render** Web Service (Docker), Frankfurt → `https://quizforge-73180.onrender.com` |
+| Application | **Render** Web Service (Docker) → **https://quizforge-cj08.onrender.com** |
 | Database | **Supabase** PostgreSQL (Session pooler) |
-| AI | **Groq** API (free key) |
+| AI | **Google Gemini** API, model `gemini-3.1-flash-lite` (free key from Google AI Studio) |
 
 Step-by-step instructions are in **[DEPLOY.md](DEPLOY.md)**. Secrets are set only as Render environment variables.
 
@@ -350,13 +353,13 @@ Students can try the code **DEMO01** without an account.
 
 ## 10. Team and contributions
 
-Development used feature branches and Pull Requests. Each PR was reviewed and merged by the other team member
-(see *Pull requests* and *Insights → Contributors* on GitHub). The plan is in [docs/TEAMWORK.md](docs/TEAMWORK.md).
+Changes are made on feature branches and merged through Pull Requests reviewed by the other team member
+(see *Pull requests* and *Insights → Contributors* on GitHub).
 
 | Member | Main contributions |
 |---|---|
-| **Mohamed Ayad (73180)** | Project setup and `schema.sql`; authentication (PBKDF2, tokens, interceptor, login throttle); **AI generator** (`OpenAiCompatibleClient`, `LlmQuizGenerator`, prompt and JSON parsing), validation, duplicate detection and fallback (`QuizGenerationService`); teacher panel (`teacher.html`, `teacher.js`); Dockerfile, CI/CD and Render/Supabase deployment; reviewed Assil's PRs |
-| **Assil Sediri (73476)** | Quiz and question CRUD (`quiz` package) with quality check, copy and locking; rule-based generator; sessions, access codes, attempts and scoring (`session` package); **SQL statistics and dashboard** (`StatsRepository`); CSV export; student pages (`index.html`, `quiz.html`, `student.js`); integration tests and `api-tests.http`; reviewed Mohamed's PRs |
+| **Mohamed Ayad (73180)** | Application code (backend, AI generator with validation and fallback, SQL statistics, frontend), tests, Docker/CI, deployment on Render + Supabase + Gemini, documentation |
+| **Assil Sediri (73476)** | ⚠️ *to be completed after his Pull Request(s): new feature, code review of Mohamed's PRs* |
 | **Both** | Requirements and API design, README and architecture documentation, testing on the deployed app, screenshots |
 
 Both members can explain, run and change every part of the application.
@@ -377,7 +380,7 @@ Both members can explain, run and change every part of the application.
 - Rule-based questions are only fill-in-the-blank, and their quality depends on well-formed sentences.
 - The duplicate check compares words, not meaning; embeddings would also catch paraphrases.
 - Login throttling is in memory, so it resets after a restart.
-- Free hosting is slow to wake up, and the Groq free tier has rate limits (HTTP 429 → fallback).
+- Free hosting is slow to wake up, and the free Gemini tier has rate limits and busy periods (HTTP 429/503 → fallback). A short automatic retry would reduce fallbacks.
 - Ideas: question shuffling per student, time limits per quiz, a question bank shared between quizzes, embeddings-based duplicate detection, teacher accounts with roles.
 
 ## 13. Use of AI tools
