@@ -473,9 +473,11 @@
         </div>
         <div class="card"><h3>Students</h3>
           ${r.attempts.length === 0 ? '<p class="empty">Nobody has submitted yet.</p>' : `
-          <table><tr><th>Name</th><th>ID</th><th>Score</th><th>Submitted</th></tr>
+          <table><tr><th>Name</th><th>ID</th><th>Score</th><th>Submitted</th><th></th></tr>
             ${r.attempts.map(a => `<tr class="clickable" data-attempt="${a.attemptId}"><td>${esc(a.studentName)}</td><td>${esc(a.studentId)}</td>
-              <td><b>${a.score}/${a.maxScore}</b> <span class="muted small">${a.percent}%</span></td><td class="small">${fmtDate(a.submittedAt)}</td></tr>`).join('')}
+              <td><b>${a.score}/${a.maxScore}</b> <span class="muted small">${a.percent}%</span></td><td class="small">${fmtDate(a.submittedAt)}</td>
+<td><button class="sm danger" data-delete-attempt="${a.attemptId}">Delete</button></td></tr>`).join('')}
+
           </table>`}
         </div>
       </div>
@@ -502,6 +504,16 @@
       try { await Api.del('/api/teacher/sessions/' + id); location.hash = '#sessions'; }
       catch (err) { showError(msg, err); }
     });
+    
+    view.querySelectorAll('[data-delete-attempt]').forEach(btn => btn.addEventListener('click', async (e) => {
+      e.stopPropagation(); // do not also open the attempt details
+      if (!confirm('Delete this attempt? The student will be able to take the quiz again.')) return;
+      try {
+        await Api.del('/api/teacher/sessions/' + id + '/attempts/' + btn.dataset.deleteAttempt);
+        results(id).catch(handleError);
+      } catch (err) { showError(msg, err); }
+    }));
+
     view.querySelectorAll('tr[data-attempt]').forEach(tr => tr.addEventListener('click', async () => {
       try {
         const a = await Api.get('/api/teacher/sessions/' + id + '/attempts/' + tr.dataset.attempt);
