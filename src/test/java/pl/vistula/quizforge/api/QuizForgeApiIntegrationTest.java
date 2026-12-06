@@ -166,6 +166,36 @@ class QuizForgeApiIntegrationTest {
     }
 
     @Test
+    void teacherCanDeleteAttemptSoStudentCanRetry() throws Exception {
+        String token = registerTeacher();
+        ObjectNode gen = mapper.createObjectNode().put("title", "Retry test").put("sourceText", TEXT)
+                .put("questionCount", 3).put("mode", "RULE_BASED");
+        long quizId = call("POST", "/api/teacher/quizzes/generate", gen, token).body().at("/quiz/id").asLong();
+        call("POST", "/api/teacher/quizzes/" + quizId + "/publish", null, token);
+        Response session = call("POST", "/api/teacher/quizzes/" + quizId + "/sessions", null, token);
+        String code = session.body().get("accessCode").asText();
+        long sessionId = session.body().get("id").asLong();
+
+        ObjectNode submit = mapper.createObjectNode().put("studentName", "Anna").put("studentId", "70001");
+        submit.set("answers", mapper.createArrayNode());
+        long attemptId = call("POST", "/api/public/sessions/" + code + "/attempts", submit, null).body()
+                .get("attemptId").asLong();
+        assertEquals(409, call("POST", "/api/public/sessions/" + code + "/attempts", submit, null).status());
+
+        // another teacher cannot delete it
+        assertEquals(404, call("DELETE", "/api/teacher/sessions/" + sessionId + "/attempts/" + attemptId, null,
+                registerTeacher()).status());
+        // the owner can
+        assertEquals(204, call("DELETE", "/api/teacher/sessions/" + sessionId + "/attempts/" + attemptId, null,
+                token).status());
+        assertEquals(0, call("GET", "/api/teacher/sessions/" + sessionId + "/results", null, token)
+                .body().at("/stats/attempts").asInt());
+        // now the student can submit again
+        assertEquals(201, call("POST", "/api/public/sessions/" + code + "/attempts", submit, null).status());
+    }
+
+
+    @Test
     void manualQuizCrud() throws Exception {
         String token = registerTeacher();
         Response created = call("POST", "/api/teacher/quizzes",
