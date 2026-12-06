@@ -46,7 +46,7 @@ account, and the server scores their answers. Students see explanations, and the
 - **Quality check**: near-duplicate questions, missing explanations, an option repeated in the question text, and the same correct letter used too often.
 - Publish / unpublish, and **copy** a quiz. Questions are **locked** once students have answered, so results stay correct.
 - **Sessions** with random 6-character access codes, an optional automatic closing time, and manual closing.
-- **Results**: average, minimum and maximum score, score distribution, success rate per question, how often each option was chosen, the most common wrong answer, each student's answers, and **CSV export** with protection against CSV injection.
+- **Results**: delete a student's attempt so they can retake the quiz; average, minimum and maximum score, score distribution, success rate per question, how often each option was chosen, the most common wrong answer, each student's answers, and **CSV export** with protection against CSV injection.
 - **Dashboard**: totals, per-quiz overview, the 5 hardest questions, and **AI vs rule-based vs manual** average scores.
 
 **Student (no account)**
@@ -206,6 +206,7 @@ Ready-to-run examples are in [`api-tests.http`](api-tests.http).
 | DELETE | `/api/teacher/sessions/{id}` | ✔ | Delete a session and its results |
 | GET | `/api/teacher/sessions/{id}/results` | ✔ | Statistics + attempts |
 | GET | `/api/teacher/sessions/{id}/attempts/{aid}` | ✔ | One student's answers |
+| DELETE | `/api/teacher/sessions/{id}/attempts/{aid}` | ✔ | Delete a student's attempt (the student can retake the quiz) |
 | GET | `/api/teacher/sessions/{id}/results.csv` | ✔ | CSV export |
 | GET | `/api/teacher/dashboard` | ✔ | Dashboard statistics |
 | GET | `/api/public/sessions/{code}` | – | Student: quiz **without** correct answers |
@@ -314,7 +315,7 @@ Windows PowerShell example: `$env:AI_API_KEY="gsk_..."; mvn spring-boot:run`
 ## 8. Tests and CI/CD
 
 ```bash
-mvn test                                   # 28 JUnit tests
+mvn test                                   # 29 JUnit tests
 ./scripts/smoke-test.sh                    # 17 HTTP checks against a running app
 ./scripts/smoke-test.sh https://quizforge-cj08.onrender.com   # same checks against the deployment
 ```
@@ -358,8 +359,8 @@ Changes are made on feature branches and merged through Pull Requests reviewed b
 
 | Member | Main contributions |
 |---|---|
-| **Mohamed Ayad (73180)** | Application code (backend, AI generator with validation and fallback, SQL statistics, frontend), tests, Docker/CI, deployment on Render + Supabase + Gemini, documentation |
-| **Assil Sediri (73476)** | ⚠️ *to be completed after his Pull Request(s): new feature, code review of Mohamed's PRs* |
+| **Mohamed Ayad (73180)** | Application code: backend (Spring Boot REST API, authentication, quiz CRUD, sessions and scoring), AI generator with output validation, duplicate detection and rule-based fallback, SQL statistics and dashboard, frontend (student and teacher pages); automated tests; Dockerfile and GitHub Actions CI; deployment on Render + Supabase + Gemini; documentation. PRs: [#1](https://github.com/mohamedayad-73180/quizforge/pull/1) (reviewed and merged by Assil) |
+| **Assil Sediri (73476)** | Feature **"teacher can delete a student's attempt"** so the student can retake the quiz: service method with ownership checks, `DELETE /api/teacher/sessions/{id}/attempts/{attemptId}` endpoint, Delete button on the results page, integration test. PR [#2](https://github.com/mohamedayad-73180/quizforge/pull/2) (reviewed and merged by Mohamed). Code review of PR #1 |
 | **Both** | Requirements and API design, README and architecture documentation, testing on the deployed app, screenshots |
 
 Both members can explain, run and change every part of the application.
