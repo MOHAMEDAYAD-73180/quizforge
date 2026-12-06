@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizForge – quiz</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="logo">Q</span>QuizForge</a>
+  <nav><span class="who" id="who"></span></nav>
+</header>
+
+<main class="narrow">
+  <div id="msg"></div>
+  <div id="loading" class="card empty"><span class="spinner"></span> Loading quiz…</div>
+
+  <!-- taking the quiz -->
+  <section id="take" class="hidden">
+    <div class="card">
+      <div class="row between">
+        <h2 id="title" style="margin:0"></h2>
+        <span id="difficulty" class="badge"></span>
+      </div>
+      <p id="description" class="muted"></p>
+      <p class="small muted" id="closes"></p>
+    </div>
+    <div class="progress">
+      <div class="row between small"><span id="progress-text"></span><span class="muted">Code <b id="code-label"></b></span></div>
+      <div class="bar"><span id="progress-bar" style="width:0%"></span></div>
+    </div>
+    <form id="quiz-form"></form>
+    <div id="submit-msg"></div>
+    <button class="primary block" id="submit-btn">Submit answers</button>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="hidden">
+    <div class="card" style="text-align:center">
+      <p class="muted" style="margin:0">Your score</p>
+      <div class="score-big" id="score"></div>
+      <p id="score-text" class="muted"></p>
+      <a class="btn secondary" href="/">Back to start</a>
+    </div>
+    <h3>Correct answers and explanations</h3>
+    <div id="review"></div>
+  </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/student.js"></script>
+</body>
+</html>

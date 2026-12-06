@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizForge – join a quiz</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="logo">Q</span>QuizForge</a>
+  <nav>
+    <a href="/" class="active">Join a quiz</a>
+    <a href="/teacher.html">Teacher panel</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Quizzes from any text in seconds</h1>
+    <p>Teachers paste a lecture text and get a ready quiz (AI or rule-based). Students join with a code
+      and see their result with explanations right away.</p>
+  </div>
+</section>
+
+<main>
+  <div class="grid-2">
+    <div class="card">
+      <h2>Join a quiz</h2>
+      <p class="muted">Enter the access code your teacher gave you.</p>
+      <form id="join-form" autocomplete="off">
+        <label for="code">Access code</label>
+        <input id="code" type="text" class="code-input" maxlength="8" placeholder="ABC123" required>
+        <label for="name">Your name</label>
+        <input id="name" type="text" maxlength="80" placeholder="e.g. Anna Kowalska" required>
+        <label for="sid">Student ID</label>
+        <input id="sid" type="text" maxlength="20" placeholder="e.g. 73180" required>
+        <div id="join-msg"></div>
+        <button class="primary block" type="submit" id="join-btn">Start quiz</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <ol>
+        <li><b>Teacher</b> pastes educational text and chooses the number of questions and the difficulty.</li>
+        <li>QuizForge generates multiple-choice questions with an <b>AI model</b>. Every question is
+          <b>validated</b> and duplicates are removed. If the AI is unavailable, a <b>rule-based generator</b> takes over.</li>
+        <li>The teacher reviews and edits the questions, publishes the quiz and opens a <b>session</b> with an access code.</li>
+        <li><b>Students</b> join with the code. Scoring is done on the server, and every student sees the correct
+          answers with explanations.</li>
+        <li>The teacher sees statistics: average score, score distribution, the hardest questions and the most common wrong answers.</li>
+      </ol>
+      <p class="small muted">Try it: code <b>DEMO01</b> (if the demo data is enabled on this server).</p>
+    </div>
+  </div>
+</main>
+
+<footer>QuizForge · Team Project IT · Vistula University</footer>
+
+<script src="/js/api.js"></script>
+<script>
+  const form = $('#join-form');
+  const params = new URLSearchParams(location.search);
+  if (params.get('code')) $('#code').value = params.get('code').toUpperCase();
+  try {
+    $('#name').value = sessionStorage.getItem('qf.name') || '';
+    $('#sid').value = sessionStorage.getItem('qf.sid') || '';
+  } catch (e) { /* ignore */ }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('#code').value.trim().toUpperCase();
+    const name = $('#name').value.trim();
+    const sid = $('#sid').value.trim();
+    const msg = $('#join-msg');
+    msg.innerHTML = '';
+    if (!/^[A-Za-z0-9-]{3,20}$/.test(sid)) {
+      showError(msg, { message: 'Student ID must be 3-20 letters, digits or "-".' });
+      return;
+    }
+    $('#join-btn').disabled = true;
+    try {
+      await Api.get('/api/public/sessions/' + encodeURIComponent(code)); // checks that the code is valid and open
+      try {
+        sessionStorage.setItem('qf.name', name);
+        sessionStorage.setItem('qf.sid', sid);
+      } catch (err) { /* ignore */ }
+      location.href = '/quiz.html?code=' + encodeURIComponent(code)
+        + '&name=' + encodeURIComponent(name) + '&sid=' + encodeURIComponent(sid);
+    } catch (err) {
+      if (err.status === 404) err.message = 'No quiz with this code. Check the code and try again.';
+      showError(msg, err);
+      $('#join-btn').disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

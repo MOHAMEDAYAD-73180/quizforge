@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizForge – teacher panel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="logo">Q</span>QuizForge</a>
+  <nav id="nav" class="hidden">
+    <a href="#dashboard" data-view="dashboard">Dashboard</a>
+    <a href="#quizzes" data-view="quizzes">Quizzes</a>
+    <a href="#generate" data-view="generate">Generate</a>
+    <a href="#sessions" data-view="sessions">Sessions</a>
+    <span class="who" id="who"></span>
+    <button class="link" id="logout-btn">Log out</button>
+  </nav>
+  <nav id="nav-public"><a href="/">Join a quiz</a></nav>
+</header>
+
+<main>
+  <!-- ================= login / register ================= -->
+  <section id="auth" class="hidden">
+    <div class="card narrow" style="margin:0 auto;max-width:460px">
+      <div class="tabs">
+        <button class="active" data-auth="login">Log in</button>
+        <button data-auth="register">Create teacher account</button>
+      </div>
+      <form id="login-form">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" required autocomplete="username">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" required autocomplete="current-password">
+        <button class="primary block" type="submit">Log in</button>
+      </form>
+      <form id="register-form" class="hidden">
+        <label for="reg-name">Your name</label>
+        <input id="reg-name" type="text" required maxlength="80">
+        <label for="reg-email">E-mail</label>
+        <input id="reg-email" type="email" required autocomplete="username">
+        <label for="reg-password">Password (min. 8 characters)</label>
+        <input id="reg-password" type="password" required minlength="8" autocomplete="new-password">
+        <button class="primary block" type="submit">Create account</button>
+      </form>
+      <div id="auth-msg"></div>
+    </div>
+  </section>
+
+  <!-- ================= app views (filled by teacher.js) ================= -->
+  <div id="view-msg"></div>
+  <section id="view" class="hidden"></section>
+</main>
+
+<footer>QuizForge · Team Project IT · Vistula University</footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/teacher.js"></script>
+</body>
+</html>
