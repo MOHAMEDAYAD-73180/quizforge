@@ -67,6 +67,12 @@ public class SessionController {
         return service.attempt(CurrentTeacher.id(http), id, attemptId);
     }
 
+    @DeleteMapping("/sessions/{id}/attempts/{attemptId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAttempt(@PathVariable Long id, @PathVariable Long attemptId, HttpServletRequest http) {
+        service.deleteAttempt(CurrentTeacher.id(http), id, attemptId);
+    }
+
     @GetMapping("/sessions/{id}/results.csv")
     public ResponseEntity<byte[]> resultsCsv(@PathVariable Long id, HttpServletRequest http) {
         SessionResults results = service.results(CurrentTeacher.id(http), id);
