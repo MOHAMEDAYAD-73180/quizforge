@@ -106,6 +106,16 @@ public class SessionService {
         return toResult(a, s.getQuiz());
     }
 
+    /** Deletes one student's attempt (e.g. submitted by mistake), so the student can take the quiz again. */
+    @Transactional
+    public void deleteAttempt(Long teacherId, Long sessionId, Long attemptId) {
+        QuizSession s = find(teacherId, sessionId);
+        Attempt a = attempts.findById(attemptId)
+                .filter(x -> x.getSession().getId().equals(s.getId()))
+                .orElseThrow(() -> ApiException.notFound("Attempt"));
+        attempts.delete(a);
+    }
+
     private QuizSession find(Long teacherId, Long sessionId) {
         return sessions.findByIdAndQuizTeacherId(sessionId, teacherId)
                 .orElseThrow(() -> ApiException.notFound("Session"));
