@@ -1,0 +1,89 @@
+### QuizForge API examples (NetBeans / IntelliJ HTTP client, or copy into Postman)
+@base = http://localhost:8080
+
+### Health
+GET {{base}}/api/health
+
+### Register a teacher -> copy "token" from the response into @token below
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "teacher@example.com", "displayName": "Mohamed Ayad", "password": "secret123" }
+
+### Log in
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "teacher@example.com", "password": "secret123" }
+
+###
+@token = PASTE_TOKEN_HERE
+
+### Generate a quiz from text (AI, falls back to rule-based)
+POST {{base}}/api/teacher/quizzes/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Photosynthesis",
+  "sourceText": "Photosynthesis is the process plants use to turn light energy into chemical energy. It takes place mainly in the Chloroplasts of leaf cells. The green pigment Chlorophyll absorbs mostly blue and red light. During the light reactions, water molecules are split and Oxygen is released as a by-product. The Calvin cycle uses carbon dioxide from the air to build Glucose.",
+  "questionCount": 3,
+  "difficulty": "MEDIUM",
+  "mode": "AI"
+}
+
+### List my quizzes (optional filters: status=DRAFT|PUBLISHED, search=text)
+GET {{base}}/api/teacher/quizzes?search=photo
+Authorization: Bearer {{token}}
+
+### Create an empty quiz
+POST {{base}}/api/teacher/quizzes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Computer networks", "description": "OSI model", "difficulty": "EASY" }
+
+### Add a question (quiz id 1)
+POST {{base}}/api/teacher/quizzes/1/questions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Which OSI layer does IP belong to?", "options": ["Network", "Transport", "Session", "Physical"],
+  "correctOption": "A", "explanation": "IP is a layer 3 protocol." }
+
+### Quality check (duplicates, missing explanations...)
+GET {{base}}/api/teacher/quizzes/1/quality
+Authorization: Bearer {{token}}
+
+### Publish
+POST {{base}}/api/teacher/quizzes/1/publish
+Authorization: Bearer {{token}}
+
+### Open a session (closes after 45 minutes) -> note "accessCode"
+POST {{base}}/api/teacher/quizzes/1/sessions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "closesInMinutes": 45 }
+
+### Student: get the quiz by code (no correct answers inside)
+GET {{base}}/api/public/sessions/ABC123
+
+### Student: submit answers
+POST {{base}}/api/public/sessions/ABC123/attempts
+Content-Type: application/json
+
+{ "studentName": "Anna Kowalska", "studentId": "73001",
+  "answers": [ { "questionId": 1, "option": "A" } ] }
+
+### Results with statistics (session id 1)
+GET {{base}}/api/teacher/sessions/1/results
+Authorization: Bearer {{token}}
+
+### Results as CSV
+GET {{base}}/api/teacher/sessions/1/results.csv
+Authorization: Bearer {{token}}
+
+### Teacher dashboard
+GET {{base}}/api/teacher/dashboard
+Authorization: Bearer {{token}}

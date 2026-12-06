@@ -1,0 +1,14 @@
+# build output
+target/
+# local H2 database
+data/
+# IDE
+.idea/
+*.iml
+nbproject/
+nbactions.xml
+nb-configuration.xml
+.vscode/
+# secrets
+.env
+*.log
