@@ -354,13 +354,13 @@ Students can try the code **DEMO01** without an account.
 
 ## 10. Team and contributions
 
-Changes are made on feature branches and merged through Pull Requests reviewed by the other team member
+Team changes are made on branches and merged into `main` through Pull Requests by the other team member
 (see *Pull requests* and *Insights → Contributors* on GitHub).
 
 | Member | Main contributions |
 |---|---|
 | **Mohamed Ayad (73180)** | Application code: backend (Spring Boot REST API, authentication, quiz CRUD, sessions and scoring), AI generator with output validation, duplicate detection and rule-based fallback, SQL statistics and dashboard, frontend (student and teacher pages); automated tests; Dockerfile and GitHub Actions CI; deployment on Render + Supabase + Gemini; documentation. PRs: [#1](https://github.com/mohamedayad-73180/quizforge/pull/1) (reviewed and merged by Assil) |
-| **Assil Sediri (73476)** | Feature **"teacher can delete a student's attempt"** so the student can retake the quiz: service method with ownership checks, `DELETE /api/teacher/sessions/{id}/attempts/{attemptId}` endpoint, Delete button on the results page, integration test. PR [#2](https://github.com/mohamedayad-73180/quizforge/pull/2) (reviewed and merged by Mohamed). Code review of PR #1 |
+| **Assil Sediri (73476)** | Feature **"teacher can delete a student's attempt"** so the student can retake the quiz: service method with ownership checks, `DELETE /api/teacher/sessions/{id}/attempts/{attemptId}` endpoint, Delete button on the results page, integration test. PR [#2](https://github.com/mohamedayad-73180/quizforge/pull/2) (merged by Mohamed). Code review of PR #1 |
 | **Both** | Requirements and API design, README and architecture documentation, testing on the deployed app, screenshots |
 
 Both members can explain, run and change every part of the application.
