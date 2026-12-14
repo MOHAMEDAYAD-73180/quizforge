@@ -78,6 +78,10 @@
 
   // ======================================================= router
 
+  // Every navigation gets a number. A page that finishes loading after the user has
+  // already moved to another page is ignored, so it cannot break or replace the new page.
+  let routeVersion = 0;
+
   window.addEventListener('hashchange', route);
 
   function route() {
@@ -89,7 +93,8 @@
       a.classList.toggle('active', v === name || (v === 'quizzes' && name === 'quiz') || (v === 'sessions' && name === 'session'));
     });
     const handlers = { dashboard, quizzes, generate, quiz: () => editor(id), sessions, session: () => results(id) };
-    (handlers[name] || dashboard)().catch(handleError);
+    const version = ++routeVersion;
+    (handlers[name] || dashboard)().catch(err => { if (version === routeVersion) handleError(err); });
   }
 
   function handleError(err) {
@@ -103,7 +108,9 @@
 
   async function dashboard() {
     loading();
+    const v = routeVersion;
     const d = await Api.get('/api/teacher/dashboard');
+    if (v !== routeVersion) return;
     view.innerHTML = `
       <h1>Hello, ${esc(teacher.displayName)}</h1>
       <div class="grid-4">
@@ -176,7 +183,9 @@
       const qs = new URLSearchParams();
       if ($('#search').value.trim()) qs.set('search', $('#search').value.trim());
       if ($('#status').value) qs.set('status', $('#status').value);
+      const v = routeVersion;
       const list = await Api.get('/api/teacher/quizzes?' + qs);
+      if (v !== routeVersion) return;
       $('#quiz-table').innerHTML = list.length === 0 ? '<p class="empty">No quizzes found.</p>' : `
         <table><tr><th>Title</th><th>Status</th><th>Source</th><th>Difficulty</th><th>Questions</th><th>Updated</th></tr>
         ${list.map(q => `<tr class="clickable" data-href="#quiz/${q.id}">
@@ -276,7 +285,9 @@
 
   async function editor(id) {
     loading();
+    const v = routeVersion;
     const quiz = await Api.get('/api/teacher/quizzes/' + id);
+    if (v !== routeVersion) return;
     renderEditor(quiz);
   }
 
@@ -418,7 +429,9 @@
 
   async function sessions() {
     loading();
+    const v = routeVersion;
     const list = await Api.get('/api/teacher/sessions');
+    if (v !== routeVersion) return;
     view.innerHTML = `
       <h1>Sessions</h1>
       <div class="card">
@@ -437,7 +450,9 @@
 
   async function results(id) {
     loading();
+    const v = routeVersion;
     const r = await Api.get('/api/teacher/sessions/' + id + '/results');
+    if (v !== routeVersion) return;
     const s = r.session, st = r.stats;
     const joinUrl = location.origin + '/?code=' + s.accessCode;
     const maxBucket = Math.max(1, ...st.distribution.map(b => b.count));
