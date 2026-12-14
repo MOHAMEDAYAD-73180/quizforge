@@ -11,7 +11,7 @@ It takes about 30–40 minutes. This is the same flow as the marketplace assignm
 > If the build fails on JDK 26: **Tools → Java Platforms** → add JDK 17 or 21 → **Project Properties → Build → Compile → Java Platform**.
 
 ## 2. GitHub
-Create the public repo `quizforge` on **mohamedayad-73180**, then follow **docs/TEAMWORK.md** (branches + Pull Requests with Assil).
+Create the public repo `quizforge` on **mohamedayad-73180** and work with Assil through branches and Pull Requests.
 Do not upload `target/` or `data/`.
 
 ## 3. Database (Supabase)
